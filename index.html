@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>thenotebook</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231e2522'/%3E%3Cpath d='M10 7h21v26H10a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm2 3v20h3V10Zm7 5v2h8v-2Z' fill='%23edfba0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #faf9f5;
+      color: #202722;
+      font: 16px Poppins, system-ui, sans-serif
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    button,
+    select,
+    input[type=color] {
+      cursor: pointer
+    }
+
+    button {
+      border: 0;
+      background: none
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #245abc;
+      outline-offset: 3px
+    }
+
+    header,
+    main {
+      width: min(1420px, 100%);
+      margin: auto;
+      padding-inline: clamp(18px, 4vw, 70px)
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-block: 20px;
+      border-bottom: 1px solid #d8d8cd
+    }
+
+    header b {
+      font-size: 26px;
+      letter-spacing: -1.9px
+    }
+
+    header button {
+      margin-left: auto;
+      background: #202722;
+      color: white;
+      padding: 9px 18px;
+      border-radius: 4px;
+      font-size: 14px
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px
+    }
+
+    .intro {
+      margin: 36px 0 22px
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0
+    }
+
+    h1 {
+      font-size: clamp(36px, 5vw, 72px);
+      line-height: 1.05;
+      letter-spacing: -.075em;
+      font-weight: 600
+    }
+
+    h2 {
+      font-size: 19px;
+      letter-spacing: -.045em;
+      font-weight: 600
+    }
+
+    .intro p,
+    .help,
+    #hint {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #52594f
+    }
+
+    .intro p {
+      margin-top: 10px
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 20px;
+      margin-bottom: 24px
+    }
+
+    .choices button {
+      padding: 8px 0;
+      font-size: 14px;
+      border-bottom: 3px solid transparent
+    }
+
+    .choices [aria-pressed=true] {
+      border-color: #263a29;
+      font-weight: 700
+    }
+
+    .choices span {
+      margin-right: 7px
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 2.4fr) minmax(255px, 1fr);
+      gap: clamp(24px, 3vw, 48px)
+    }
+
+    .head,
+    .editline,
+    .fields {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px
+    }
+
+    .head {
+      margin-bottom: 12px
+    }
+
+    .head select,
+    input:not([type=range]):not([type=color]) {
+      background: #fff;
+      border: 1px solid #9b9f93;
+      border-radius: 3px;
+      padding: 6px 8px;
+      max-width: 100%
+    }
+
+    .head select {
+      font-size: 14px
+    }
+
+    .scene {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: var(--fondo);
+      color: var(--texto);
+      padding: clamp(17px, 3vw, 46px);
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: crosshair
+    }
+
+    .scene [data-key] {
+      cursor: crosshair
+    }
+
+    .scene [data-key]:hover,
+    .scene .selectedPart {
+      outline: 2px dashed currentColor;
+      outline-offset: 4px
+    }
+
+    .scene .art [data-key]:hover,
+    .scene .art .selectedPart {
+      outline: none;
+      stroke: #fff;
+      stroke-width: 2;
+      paint-order: stroke
+    }
+
+    .scene[data-selected=fondo] {
+      box-shadow: inset 0 0 0 3px var(--texto)
+    }
+
+    .scene nav {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -.06em
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      align-items: center;
+      gap: 10px
+    }
+
+    .hero h3 {
+      font-size: clamp(34px, 4.4vw, 70px);
+      line-height: .99;
+      letter-spacing: -.08em;
+      max-width: 9ch
+    }
+
+    .hero p {
+      font-size: 14px;
+      margin: 14px 0;
+      max-width: 27ch
+    }
+
+    .cta {
+      background: var(--boton);
+      color: var(--sobre);
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 3px;
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .art {
+      width: 100%;
+      display: block;
+      max-height: 290px
+    }
+
+    .stem {
+      stroke: var(--texto);
+      fill: none;
+      stroke-width: 2
+    }
+
+    .studio {
+      align-self: start
+    }
+
+    .wheel {
+      background: radial-gradient(white, transparent 73%), conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+      border-radius: 50%;
+      width: min(80%, 218px);
+      aspect-ratio: 1;
+      margin: 12px auto;
+      touch-action: none;
+      cursor: crosshair
+    }
+
+    .wheel svg {
+      width: 100%;
+      height: 100%
+    }
+
+    #hint {
+      margin: 10px 0 14px
+    }
+
+    .fields label {
+      width: 50%
+    }
+
+    label {
+      font-size: 14px;
+      display: block
+    }
+
+    label input {
+      display: block;
+      width: 100%;
+      margin: 4px 0 9px
+    }
+
+    output {
+      float: right
+    }
+
+    input[type=range] {
+      accent-color: #394d39
+    }
+
+    .palette {
+      margin: 20px 0
+    }
+
+    .help {
+      margin: 4px 0 12px
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr)
+    }
+
+    .swatches button {
+      text-align: left;
+      padding: 0 0 6px;
+      min-width: 0;
+      font-size: 12px
+    }
+
+    .chip {
+      height: 35px;
+      display: block
+    }
+
+    .swatches strong,
+    .swatches small {
+      display: block;
+      margin: 5px 3px 0;
+      line-height: 1.2
+    }
+
+    .swatches small {
+      font-family: monospace
+    }
+
+    .swatches .active {
+      box-shadow: 0 3px #243628
+    }
+
+    .editline {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      margin-top: 14px
+    }
+
+    .editline label {
+      font-weight: 600
+    }
+
+    .editline input[type=color] {
+      width: 46px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      background: transparent
+    }
+
+    .editline button {
+      text-decoration: underline;
+      font-size: 13px
+    }
+
+    #roleHex {
+      box-sizing: content-box;
+      width: 8ch;
+      flex: none;
+      font: 1rem/1.45 ui-monospace, Consolas, monospace;
+      letter-spacing: normal;
+      padding: .35em .65em;
+    }
+
+    .editline #edit {
+      flex: none
+    }
+
+    .editline #reset {
+      max-width: 100%;
+      white-space: normal
+    }
+
+    .checks {
+      margin-block: 20px
+    }
+
+    .result {
+      font-size: 14px;
+      margin-top: 6px
+    }
+
+    .result strong {
+      margin-left: 4px
+    }
+
+    dialog {
+      border: 0;
+      padding: 24px;
+      width: min(90%, 480px);
+      background: #faf9f5;
+      color: #202722
+    }
+
+    dialog::backdrop {
+      background: #13191488
+    }
+
+    textarea {
+      width: 100%;
+      height: 14em;
+      margin-block: 16px;
+      font: 14px monospace
+    }
+
+    dialog button {
+      background: #202722;
+      color: white;
+      padding: 8px 14px
+    }
+
+    .sr {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden
+    }
+
+    @media(max-width:800px) {
+      .workspace {
+        grid-template-columns: 1fr
+      }
+
+      .studio {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 20px
+      }
+
+      .studio h2,
+      .studio #hint {
+        grid-column: 1/-1
+      }
+
+      .wheel {
+        grid-row: 3/6;
+        width: min(100%, 200px)
+      }
+
+      .fields {
+        flex-wrap: wrap
+      }
+
+      .fields label {
+        width: 100%
+      }
+
+      .intro {
+        margin-top: 24px
+      }
+
+      .scene {
+        min-height: 275px
+      }
+
+      .choices {
+        gap: 2px 12px
+      }
+
+      .swatches {
+        grid-template-columns: repeat(3, 1fr);
+        row-gap: 10px
+      }
+    }
+
+    @media(max-width:430px) {
+      .hero {
+        grid-template-columns: 1.2fr 1fr
+      }
+
+      .scene {
+        min-height: 250px
+      }
+
+      .editline {
+        gap: 7px
+      }
+    }
+
+    .keyguide {
+      grid-column: 1/-1;
+      margin: 0 0 18px
+    }
+
+    .keyguide button {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      padding: 5px 0
+    }
+
+    .keyguide button[aria-pressed=true] {
+      font-weight: 700;
+      text-decoration: underline
+    }
+
+    .keyguide b {
+      min-width: 24px;
+      text-align: center;
+      border-radius: 50%;
+      background: #202722;
+      color: white
+    }
+
+    .swatches button.vertexMatch {
+      box-shadow: inset 0 -3px #243628
+    }
+
+    .swatches .source {
+      display: block;
+      font-size: 12px;
+      margin: 4px 3px
+    }
+
+    .scene .art [data-key].selectedPart {
+      stroke: #171717;
+      stroke-width: 4;
+      stroke-dasharray: 5 3
+    }
+
+    .scene[data-mark-bg=true] {
+      box-shadow: inset 0 0 0 3px var(--texto)
+    }
+
+    .baseForm {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 12px
+    }
+
+    .baseForm label {
+      font-weight: 600
+    }
+
+    .baseForm input[type=color] {
+      width: 42px;
+      height: 36px;
+      border: 0;
+      padding: 0;
+      background: transparent
+    }
+
+    .baseForm input[type=text] {
+      width: 10ch;
+      margin: 0
+    }
+
+    .baseForm button {
+      background: #253529;
+      color: white;
+      border-radius: 3px;
+      padding: 7px 13px
+    }
+
+    .keyguide code {
+      font-size: 12px;
+      display: block;
+      font-weight: 400
+    }
+
+    .toneDot {
+      width: 15px;
+      height: 15px;
+      flex: none;
+      align-self: center;
+      border-radius: 50%;
+      border: 1px solid #777
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 2.4fr) minmax(255px, 1fr);
+      align-items: center;
+      gap: clamp(24px, 3vw, 48px);
+      margin: clamp(24px, 3vw, 44px) 0 24px
+    }
+
+    .masthead .intro,
+    .masthead .baseForm {
+      margin: 0
+    }
+
+    .masthead .baseForm {
+      display: grid;
+      grid-template-columns: 42px minmax(9ch, 1fr) max-content;
+      gap: 7px 10px;
+      align-items: center
+    }
+
+    .masthead .baseForm label {
+      grid-column: 1/-1
+    }
+
+    .masthead .baseForm input[type=text] {
+      width: 100%;
+      min-width: 0
+    }
+
+    @media(max-width:800px) {
+      .masthead {
+        grid-template-columns: 1fr;
+        gap: 18px
+      }
+
+      .masthead .baseForm {
+        max-width: 350px;
+        width: 100%
+      }
+    }
+
+    @media(max-width:325px) {
+      .masthead .baseForm {
+        grid-template-columns: 42px 1fr
+      }
+
+      .masthead .baseForm button {
+        grid-column: 1/-1
+      }
+    }
+
+    .wheelTools {
+      margin: 12px 0 20px
+    }
+
+    .wheelTools label {
+      font-weight: 600
+    }
+
+    .wheelTools p {
+      font-size: 14px;
+      color: #50564e;
+      line-height: 1.5;
+      margin: 4px 0
+    }
+
+    .wheelTools input[type=range] {
+      width: 100%;
+      margin: 5px 0 12px
+    }
+
+    .wheelTools #angle {
+      display: inline-block;
+      width: 7ch
+    }
+
+    .wheel {
+      box-shadow: 0 0 0 1px #777
+    }
+
+    @media(max-width:800px) {
+      .studio {
+        display: block
+      }
+
+      .studio .wheel {
+        width: min(65%, 218px)
+      }
+    }
+
+    .palette {
+      margin-top: 26px;
+      container-type: inline-size
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 18px
+    }
+
+    .swatches button {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+      align-content: center;
+      align-items: center;
+      gap: 2px 10px;
+      text-align: left;
+      padding: 8px 4px;
+      min-height: 78px;
+      font-size: 14px
+    }
+
+    .swatches .chip {
+      grid-column: 1;
+      grid-row: 1/4;
+      height: 56px;
+      width: 48px;
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px #0003
+    }
+
+    .swatches strong,
+    .swatches .source,
+    .swatches small {
+      grid-column: 2;
+      margin: 0;
+      line-height: 1.3;
+      overflow-wrap: anywhere
+    }
+
+    .swatches .source {
+      font-size: 12px;
+      color: #52594f
+    }
+
+    .swatches small {
+      font: 13px/1.3 ui-monospace, Consolas, monospace
+    }
+
+    .editline {
+      margin-top: 16px
+    }
+
+    .checks {
+      margin: 22px 0
+    }
+
+    .keyguide {
+      margin: 14px 0 18px
+    }
+
+    #keyRows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 12px
+    }
+
+    .keyguide button {
+      align-items: center;
+      gap: 5px;
+      text-decoration: none
+    }
+
+    .keyguide button span {
+      min-width: 0
+    }
+
+    .keyguide .toneDot {
+      display: none
+    }
+
+    .keyguide b {
+      flex-shrink: 0
+    }
+
+    .wheelTools {
+      display: grid;
+      gap: 16px
+    }
+
+    .adjustTitle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .adjustTitle output {
+      float: none;
+      font-size: 14px
+    }
+
+    .wheelTools .adjust input[type=range] {
+      display: block;
+      margin: 5px 0
+    }
+
+    .adjust p {
+      margin: 0
+    }
+
+    @container(max-width:530px) {
+      .swatches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px 10px
+      }
+
+      .swatches button {
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 2px 7px
+      }
+
+      .swatches .chip {
+        width: 32px
+      }
+    }
+
+    @container(max-width:255px) {
+      .swatches {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .credits {
+      max-width: 1420px;
+      margin: 32px auto 0;
+      padding: 20px clamp(18px, 4vw, 70px);
+      border-top: 1px solid #d8d8cd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      flex-wrap: wrap;
+      font-size: 14px
+    }
+
+    .credits nav {
+      display: flex;
+      gap: 20px
+    }
+
+    .credits a {
+      color: #263a29;
+      text-underline-offset: 3px
+    }
+
+    .credits a:focus-visible {
+      outline: 3px solid #245abc;
+      outline-offset: 3px
+    }
+
+    @media(max-width:380px) {
+      header {
+        gap: 6px;
+        flex-wrap: wrap
+      }
+
+      header b {
+        font-size: 22px
+      }
+
+      header button {
+        padding: 8px 10px
+      }
+    }
+  .contrastRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0}.contrastRow small{display:block;font-size:13px}.contrastRow strong{padding:0}.contrastRow .pass{color:#13552a}.contrastRow .fail{color:#831e14}</style>
+</head>
+
+<body>
+  <header><svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="8" fill="#1e2522" />
+      <path d="M10 7h21v26H10a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm2 3v20h3V10Zm7 5v2h8v-2Z" fill="#edfba0" />
+    </svg><b>thenotebook</b><button id="exportBtn">Exportar CSS</button></header>
+  <main>
+    <div class="masthead">
+      <div class="intro">
+        <h1>Taller de color</h1>
+        <p>Gira la armonía. Selecciona una parte de la composición para editar su color.</p>
+      </div>
+      <form id="baseForm" class="baseForm"><label for="hex">Tu color base</label><input id="basePicker" type="color"
+          aria-label="Elegir color base"><input id="hex" type="text" maxlength="7" spellcheck="false" autocomplete="off"
+          required pattern="#?([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})"
+          title="Escribe un HEX de tres o seis dígitos"><button>Aplicar color</button></form>
+    </div>
+    <div id="choices" class="choices" role="group" aria-label="Armonía cromática"></div>
+    <div class="workspace">
+      <section>
+        <div class="head">
+          <h2>Composición</h2>
+        </div>
+        <article class="scene" id="scene" data-key="fondo">
+          <nav><span id="sampleName" data-key="texto">Tallo / Objetos</span></nav>
+          <div class="hero">
+            <div>
+              <h3 id="headline" data-key="texto">Objetos en equilibrio.</h3>
+              <p id="copy" data-key="texto">Una colección de móviles que dibujan el aire.</p><span class="cta"
+                data-key="boton"><span id="cta" data-key="sobre">Ver colección</span></span>
+            </div><svg class="art" viewBox="0 0 260 260" aria-hidden="true">
+              <path class="stem" d="M142 0v48M47 92l166-62M68 84v46m132-95v40M68 127l95 34m-25-9v32" />
+              <path data-key="principal" fill="var(--principal)" d="M197 64c36-8 62 16 57 48-28 13-65-1-73-26z" />
+              <path data-key="acento" fill="var(--acento)"
+                d="M67 109c-12 25-51 38-59 65 32 19 79-2 84-34 3-22-8-37-25-31z" />
+              <path data-key="principal" fill="var(--principal)"
+                d="M139 173c41 0 66 30 80 56-64 16-98 1-106-23-5-16 4-31 26-33z" />
+              <circle data-key="acento" fill="var(--acento)" cx="214" cy="31" r="11" />
+            </svg>
+          </div>
+        </article>
+        <section class="palette">
+          <h2>Paleta aplicada</h2>
+          <p class="help">Elige una muestra o pulsa su elemento en la composición.</p>
+          <div id="swatches" class="swatches"></div>
+          <div class="editline"><label id="editLabel" for="edit">Editar color</label><input id="edit"
+              type="color"><input id="roleHex" type="text" aria-label="HEX del color seleccionado" maxlength="7"><button
+              id="reset">Restaurar este color</button></div><span id="status" class="sr" role="status"></span>
+        </section>
+        <section class="checks">
+          <h2>Contraste AA</h2>
+          <div id="checks"></div>
+        </section>
+      </section>
+      <aside class="studio">
+        <h2>Círculo cromático</h2>
+        <div class="wheel" id="wheel"><svg viewBox="0 0 200 200" id="diagram" aria-hidden="true"></svg></div>
+        <p id="hint"></p>
+        <section class="keyguide">
+          <h2>Números en la plantilla</h2>
+          <p class="help">Pulsa un número para ver dónde se usa ese tono.</p>
+          <div id="keyRows"></div>
+        </section>
+        <section class="wheelTools" aria-label="Ajustes del color base">
+          <div class="adjust">
+            <div class="adjustTitle"><label for="hueRange">Tono</label><span><input id="angle" type="number" min="0"
+                  max="359" aria-label="Ángulo exacto del tono"> °</span></div><input id="hueRange" type="range" min="0"
+              max="359" aria-describedby="hueHelp">
+            <p id="hueHelp">Gira la figura para cambiar de color. El punto 1 marca la base.</p>
+          </div>
+          <div class="adjust">
+            <div class="adjustTitle"><label for="sat">Saturación</label><output id="sv" for="sat"></output></div><input
+              id="sat" type="range" min="0" max="100" step=".1" aria-describedby="satHelp">
+            <p id="satHelp">A la izquierda, gris. A la derecha, color intenso.</p>
+          </div>
+          <div class="adjust">
+            <div class="adjustTitle"><label for="light">Luminosidad</label><output id="lv" for="light"></output></div>
+            <input id="light" type="range" min="0" max="100" step=".1" aria-describedby="lightHelp">
+            <p id="lightHelp">Del negro al blanco, con el tono medio en 50 %.</p>
+          </div>
+        </section>
+
+
+      </aside>
+    </div>
+  </main>
+  <footer class="credits"><span>Creado por <strong>Christian</strong></span>
+    <nav aria-label="Enlaces del autor"><a href="https://github.com/ChristianPuchaicela">GitHub</a><a
+        href="https://christianpuchaicela.github.io/">Portafolio</a></nav>
+  </footer>
+  <dialog id="exportDialog">
+    <h2>Variables CSS</h2><textarea id="cssBox" aria-label="Variables CSS" readonly></textarea>
+    <form method="dialog"><button>Cerrar</button></form>
+  </dialog>
+  <script>
+    const $ = id => document.getElementById(id);
+    const modes = [
+      ['Tríada', [0, 120, 240], 'Tres matices separados por 120°. Gira el triángulo para explorar la combinación.', '△'],
+      ['Tétrada', [0, 90, 180, 270], 'Cuatro matices separados por 90° forman dos parejas complementarias.', '□'],
+      ['Complementaria', [0, 180], 'Dos matices en lados opuestos del círculo. Usa uno como acento.', '╱'],
+      ['Análoga', [0, 330, 30], 'Tres matices vecinos, con 30° a cada lado del color base.', '⋔'],
+      ['Adyacente', [0, 150, 210], 'La Y conecta la base con los dos vecinos de su complementario.', 'Y']
+    ];
+    const roles = { fondo: 'Fondo', texto: 'Texto', principal: 'Principal', boton: 'Botón', sobre: 'Texto botón', acento: 'Acento' };
+    let hue = 0, saturation = 0, lightness = 0, mode = 0, role = 'principal', overrides = {}, palette = {};
+    const normalize = n => (n % 360 + 360) % 360;
+    function fromHex(value) {
+      const [r, g, b] = value.match(/\w\w/g).map(x => parseInt(x, 16) / 255);
+      const hi = Math.max(r, g, b), lo = Math.min(r, g, b), delta = hi - lo;
+      lightness = (hi + lo) * 50;
+      saturation = delta ? 100 * delta / (1 - Math.abs(2 * lightness / 100 - 1)) : 0;
+      if (delta) hue = normalize(60 * (hi === r ? (g - b) / delta : hi === g ? (b - r) / delta + 2 : (r - g) / delta + 4));
+    }
+    function color(h, s, l) {
+      const channel = n => {
+        const k = normalize(n + h / 30) % 12;
+        return Math.round(255 * (l / 100 - s / 100 * Math.min(l / 100, 1 - l / 100) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0');
+      };
+      return ('#' + [0, 8, 4].map(channel).join('')).toUpperCase();
+    }
+    function luminance(hex) {
+      const rgb = hex.slice(1).match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      return .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+    }
+    function ratio(a, b) { const x = luminance(a) + .05, y = luminance(b) + .05; return Math.max(x, y) / Math.min(x, y) }
+    let selectedVertex = null;
+    function sourceOf(key, count) {
+      if (Object.hasOwn(overrides, key) || key === 'sobre') return null;
+      return { principal: 1, boton: 1, acento: 2, texto: count >= 3 ? 3 : 1, fondo: count }[key];
+    }
+    function sourceLabel(key, count) {
+      const vertex = sourceOf(key, count);
+      return vertex ? 'N.º ' + vertex : Object.hasOwn(overrides, key) ? 'Manual' : 'Automático';
+    }
+    function inspectVertex(number) {
+      selectedVertex = number; const keys = Object.keys(roles).filter(key => sourceOf(key, modes[mode][1].length) === number); if (keys.length && !keys.includes(role)) role = keys.includes('principal') ? 'principal' : keys[0];
+      render();
+      $('status').textContent = 'Vértice ' + number + ' · ' + $('vertex-' + number).textContent;
+    }
+    for (let number = 1; number <= 4; number++) {
+      const row = document.createElement('button');
+      row.id = 'vertex-' + number; row.onclick = () => inspectVertex(number);
+      $('keyRows').append(row);
+    }
+    function render() {
+      const [name, offsets, hint] = modes[mode], angles = offsets.map(x => normalize(hue + x));
+      const count = angles.length;
+      const currentVertex = selectedVertex ?? sourceOf(role, count);
+      const matches = key => selectedVertex === null ? key === role : sourceOf(key, count) === selectedVertex;
+      for (let n = 1; n <= 4; n++) {
+        const row = $('vertex-' + n); row.hidden = n > count; row.style.display = row.hidden ? 'none' : '';
+        if (row.hidden) continue;
+        const labels = Object.keys(roles).filter(key => sourceOf(key, count) === n).map(key => roles[key]);
+        const tone = color(angles[n - 1], saturation, lightness);
+        row.innerHTML = '<i aria-hidden="true" class="toneDot" style="background:' + tone + '"></i><b>' + n + '</b><span>' + (labels.join(' · ') || 'Sin uso en la plantilla') + '<code>' + tone + '</code></span>';
+        row.setAttribute('aria-pressed', n === currentVertex);
+      }
+      const principal = color(hue, saturation, lightness);
+      palette = { fondo: color(angles.at(-1), saturation * .68, 91), texto: color(angles[2] ?? hue, Math.min(50, saturation), 14), principal, boton: principal, acento: color(angles[1], saturation, 73), ...overrides };
+      palette.sobre = overrides.sobre ?? (ratio(palette.boton, '#FFFFFF') >= ratio(palette.boton, '#000000') ? '#FFFFFF' : '#000000');
+      const stops = Array.from({ length: 7 }, (_, i) => color(i * 60, saturation, lightness));
+      $('wheel').style.background = 'conic-gradient(' + stops.join(',') + ')';
+      $('hueRange').value = Math.round(hue) % 360;
+      const points = angles.map(a => [100 + 83 * Math.sin(a * Math.PI / 180), 100 - 83 * Math.cos(a * Math.PI / 180)]);
+      const path = mode >= 3 ? points.map(p => 'M100,100L' + p).join(' ') : 'M' + points.join(' L') + (mode === 2 ? '' : ' Z');
+      $('diagram').innerHTML = ['white', '#23232c'].map((stroke, i) => '<path d="' + path + '" fill="none" stroke="' + stroke + '" stroke-width="' + (i ? 2 : 4) + '"/>').join('') + points.map(([x, y], i) => '<g data-vertex="' + (i + 1) + '"><circle cx="' + x + '" cy="' + y + '" r="9" fill="' + (currentVertex === i + 1 ? '#202722' : 'white') + '" stroke="#242430" stroke-width="2"/><text fill="' + (currentVertex === i + 1 ? 'white' : '#202722') + '" x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700">' + (i + 1) + '</text></g>').join('');
+      $('hint').textContent = saturation === 0 || lightness === 0 || lightness === 100 ? 'Este color es neutro. Para distinguir los matices, usa saturación mayor que cero y luminosidad entre 1 % y 99 %.' : hint;
+      $('hex').value = principal; $('basePicker').value = principal; $('angle').value = Math.round(hue) % 360;
+      $('sat').value = saturation; $('light').value = lightness; $('sv').textContent = Math.round(saturation) + ' %'; $('lv').textContent = Math.round(lightness) + ' %';
+      [...$('choices').children].forEach((b, i) => b.setAttribute('aria-pressed', i === mode));
+      for (const [key, label] of Object.entries(roles)) {
+        $('scene').style.setProperty('--' + key, palette[key]);
+        const button = $('sw-' + key);
+        button.querySelector('.source').textContent = sourceLabel(key, count);
+        button.classList.toggle('vertexMatch', selectedVertex !== null && matches(key));
+        button.firstChild.style.background = palette[key]; button.lastChild.textContent = palette[key]; button.classList.toggle('active', key === role); button.setAttribute('aria-pressed', key === role);
+      }
+      $('editLabel').textContent = 'Editar ' + roles[role].toLowerCase(); $('edit').value = palette[role];
+      $('roleHex').value = palette[role];
+      $('scene').dataset.selected = selectedVertex === null ? role : ''; $('scene').dataset.markBg = matches('fondo');
+      document.querySelectorAll('#scene [data-key]').forEach(el => el.classList.toggle('selectedPart', matches(el.dataset.key)));
+      $('checks').replaceChildren();
+      for (const [label, a, b] of [['Texto sobre fondo', 'texto', 'fondo'], ['Texto sobre botón', 'sobre', 'boton']]) {
+        const value = ratio(palette[a], palette[b]), row = document.createElement('div');
+        const pass=value>=4.5;
+        row.className='result contrastRow';
+        row.innerHTML='<span>'+label+'<small>'+(Math.floor(value*100)/100).toFixed(2)+':1 · Mínimo 4,5:1</small></span><strong class="'+(pass?'pass':'fail')+'">'+(pass?'✓ Cumple AA':'✕ No cumple AA')+'</strong>';  $('checks').append(row);
+      }
+      $('cssBox').value = ':root {\n' + Object.keys(roles).map(k => '  --' + k + ': ' + palette[k] + ';').join('\n') + '\n}';
+    }
+    modes.forEach(([name, , , icon], i) => { const b = document.createElement('button'); b.innerHTML = '<span aria-hidden="true">' + icon + '</span>' + name; b.onclick = () => { if (mode !== i) overrides = {}; mode = i; selectedVertex = null; render() }; $('choices').append(b) });
+    for (const [key, label] of Object.entries(roles)) {
+      const b = document.createElement('button'); b.id = 'sw-' + key; b.innerHTML = '<span class="chip"></span><strong>' + label + '</strong><span class="source"></span><small></small>'; b.onclick = () => selectRole(key); $('swatches').append(b);
+    }
+    function changeBase() { overrides = {}; $('hex').setCustomValidity(''); render() }
+    function applyBase(value) {
+      let digits = value.trim().replace(/^#/, '');
+      if (/^[0-9a-f]{3}$/i.test(digits)) digits = digits.split('').map(ch => ch + ch).join('');
+      if (!/^[0-9a-f]{6}$/i.test(digits)) return;
+      fromHex(digits); selectedVertex = 1; role = 'principal'; changeBase();
+      $('status').textContent = 'Color base ' + $('hex').value + ' aplicado a la armonía ' + modes[mode][0] + '.';
+    }
+    $('baseForm').onsubmit = e => { e.preventDefault(); applyBase($('hex').value) };
+    $('hex').oninput = e => { if (/^#?[0-9a-f]{6}$/i.test(e.target.value)) applyBase(e.target.value) };
+    $('basePicker').oninput = e => applyBase(e.target.value);
+    $('hueRange').oninput = e => { hue = Number(e.target.value); changeBase() };
+    $('angle').oninput = e => { if (e.target.value !== '' && e.target.validity.valid) { hue = Number(e.target.value); changeBase() } };
+    $('sat').oninput = e => { saturation = +e.target.value; changeBase() }; $('light').oninput = e => { lightness = +e.target.value; changeBase() };
+    let dragOffset = 0, grab = null;
+    function pointerAngle(e) { const r = $('wheel').getBoundingClientRect(); return normalize(Math.atan2(e.clientX - r.left - r.width / 2, r.top + r.height / 2 - e.clientY) * 180 / Math.PI) }
+    function rotate(e) { hue = normalize(pointerAngle(e) - dragOffset); changeBase() }
+    $('wheel').onpointerdown = e => {
+      const vertex = e.target.closest('[data-vertex]');
+      if (vertex) { const number = Number(vertex.dataset.vertex); inspectVertex(number); dragOffset = modes[mode][1][number - 1]; grab = { x: e.clientX, y: e.clientY }; $('wheel').setPointerCapture(e.pointerId); return }
+      grab = null; const a = pointerAngle(e), distance = o => Math.abs(normalize(a - hue - o + 180) - 180); const nearest = modes[mode][1].reduce((x, y) => distance(x) < distance(y) ? x : y); dragOffset = distance(nearest) < 12 ? nearest : 0; $('wheel').setPointerCapture(e.pointerId); rotate(e)
+    };
+    $('wheel').onpointermove = e => { if (!$('wheel').hasPointerCapture(e.pointerId)) return; if (grab && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 4) return; grab = null; rotate(e) };
+    $('edit').oninput = e => { selectedVertex = null; overrides[role] = e.target.value.toUpperCase(); render() };
+    $('reset').onclick = () => { delete overrides[role]; render() };
+    function selectRole(key) { selectedVertex = null; role = key; render(); $('status').textContent = 'Color seleccionado: ' + roles[key] }
+    $('scene').onclick = e => { const node = e.target.closest('[data-key]'); if (node) selectRole(node.dataset.key) };
+    $('roleHex').oninput = e => e.target.setCustomValidity('');
+    $('roleHex').onchange = e => {
+      const value = e.target.value.trim().replace(/^#/, '');
+      if (!/^[0-9a-f]{6}$/i.test(value)) { e.target.setCustomValidity('Introduce seis dígitos hexadecimales.'); e.target.reportValidity(); return }
+      selectedVertex = null; overrides[role] = '#' + value.toUpperCase(); render();
+    };
+    $('exportBtn').onclick = () => { const box = $('cssBox'); $('exportDialog').showModal(); box.focus(); box.select() };
+    fromHex('00D0FF'); render();
+
+  </script>
+</body>
+
+</html>
